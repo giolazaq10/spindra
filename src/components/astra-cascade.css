@@ -1,0 +1,507 @@
+/* Astra is a portal-driven crystal field, with its own layout and choreography. */
+.spindra-extension .premium-cascade .premium-heading h2 {
+  font-family: inherit;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: -1.4px;
+  color: #f0edff;
+  -webkit-text-stroke: 0;
+  text-shadow:
+    0 3px 0 #35386a,
+    0 0 24px #b49dff66;
+}
+.spindra-extension .premium-cascade .premium-feature-bar {
+  display: none;
+}
+.spindra-extension .premium-cascade .directed-reel-stage {
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 14px;
+}
+.spindra-extension .astra-experience {
+  min-width: 0;
+  position: relative;
+}
+.spindra-extension .astra-journey {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.spindra-extension .astra-journey-stop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px;
+  border: 1px solid #bcc5ff35;
+  border-radius: 16px;
+  background: #182447e6;
+  color: #bec8e5;
+  min-height: 70px;
+  overflow: hidden;
+}
+.spindra-extension .astra-journey-stop small {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  display: block;
+}
+.spindra-extension .astra-journey-stop b {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #c7d5ed;
+}
+.spindra-extension .astra-journey-stop.reached {
+  border-color: #9aece5;
+  background: linear-gradient(130deg, #2a4161e8, #453777e8);
+}
+.spindra-extension .astra-journey-stop.current b {
+  color: #fff4c5;
+}
+.spindra-extension .astra-portal-emblem {
+  position: relative;
+  width: 34px;
+  height: 43px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid #a7b0e2;
+  box-shadow: inset 0 0 10px #a8eaff30;
+  transform: rotate(-14deg);
+}
+.spindra-extension .astra-portal-emblem i {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px solid #b7a8ed70;
+  transform: rotate(24deg);
+}
+.spindra-extension .astra-portal-emblem i + i {
+  inset: 8px;
+  border-color: #b7ecff70;
+  transform: rotate(-28deg);
+}
+.spindra-extension .current .astra-portal-emblem {
+  border-color: #b0fff6;
+  box-shadow:
+    inset 0 0 14px #8ef4ff50,
+    0 0 12px #b9a5ff40;
+}
+.spindra-extension .astra-brief {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px 8px;
+  color: #e5eaff;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1px 3px #132244;
+}
+.spindra-extension .astra-brief b {
+  color: #fff5c3;
+  margin-right: 4px;
+}
+.spindra-extension .astra-vault {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 8px;
+  border: 1px solid #c8cdff99;
+  border-radius: 24px;
+  background: linear-gradient(130deg, #a5bce655, #55408088, #a1f1ec55);
+  box-shadow:
+    0 12px 32px #11233b66,
+    inset 0 1px #fff8;
+}
+.spindra-extension .astra-starfield {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 15% 10%, #658fc455, transparent 55%),
+    radial-gradient(ellipse at 80% 75%, #845fcc55, transparent 55%), #142342;
+}
+.spindra-extension .astra-board-aura {
+  position: absolute;
+  width: 74%;
+  aspect-ratio: 1;
+  left: 13%;
+  top: 0;
+  border: 1px solid #b4bcf51f;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 30px #96cfff06,
+    0 0 0 70px #aabcfa05;
+}
+.spindra-extension .premium-cascade .astra-grid {
+  position: relative;
+  background: transparent;
+  height: clamp(300px, 40vw, 430px);
+  border: 0;
+  border-radius: 18px;
+  gap: 3px;
+  overflow: hidden;
+  box-shadow: none;
+}
+.spindra-extension .premium-cascade .astra-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#34437244, #2432501c);
+  border: 1px solid #ced6ff0d;
+  border-radius: 12px;
+  box-shadow: none;
+  overflow: visible;
+  transition:
+    opacity 0.18s,
+    background 0.18s;
+}
+.spindra-extension .astra-crystal-object {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transform-origin: 50% 75%;
+}
+.spindra-extension .astra-cell .premium-symbol {
+  width: 95%;
+  height: 95%;
+  max-width: 92px;
+  max-height: 92px;
+  overflow: visible;
+  filter: drop-shadow(0 4px 2px #06142866);
+  animation: none;
+}
+.spindra-extension .astra-phase-drop .astra-crystal-object {
+  animation: astra-crystal-drop 430ms cubic-bezier(0.18, 0.85, 0.24, 1.04) both;
+  animation-delay: var(--crystal-delay);
+}
+.spindra-extension .astra-phase-charging .astra-crystal-object {
+  animation: astra-crystal-charge 0.24s linear infinite;
+  filter: blur(1px);
+}
+.spindra-extension .astra-phase-portal .astra-crystal-object {
+  animation: astra-crystal-portal 0.24s ease-in both;
+  animation-delay: var(--crystal-delay);
+}
+.spindra-extension .premium-cascade .astra-cell-hit {
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--crystal-color) 24%, transparent),
+    transparent 80%
+  );
+  border-color: color-mix(in srgb, var(--crystal-color) 45%, transparent);
+  box-shadow: inset 0 0 0 1px #ffffff12;
+}
+.spindra-extension .astra-cell-hit .astra-crystal-object {
+  animation: astra-crystal-resonate 0.65s ease-in-out 2;
+}
+.spindra-extension .astra-cell-focused {
+  outline: 1px solid color-mix(in srgb, var(--crystal-color) 55%, transparent);
+  outline-offset: -2px;
+}
+.spindra-extension .astra-cell-muted {
+  opacity: 0.36;
+}
+.spindra-extension .astra-crystal-ring {
+  position: absolute;
+  inset: 8%;
+  border: 1px solid var(--crystal-color);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: astra-match-ring 0.8s ease-out 2;
+}
+.spindra-extension .astra-portal-transition {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+}
+.spindra-extension .astra-portal-transition i {
+  position: absolute;
+  width: 45%;
+  aspect-ratio: 1;
+  border: 2px solid #b6fded;
+  border-radius: 50%;
+  box-shadow:
+    0 0 22px #8eeeff88,
+    inset 0 0 35px #c5a8ff55;
+}
+.spindra-extension .astra-portal-transition i:nth-child(2) {
+  width: 54%;
+  border-color: #d3b0ff;
+  transform: rotateX(32deg);
+}
+.spindra-extension .astra-portal-transition i:nth-child(3) {
+  width: 36%;
+  border-color: #fff0b6;
+}
+.spindra-extension .astra-phase-portal .astra-portal-transition {
+  animation: astra-board-portal 0.28s ease-in-out both;
+}
+.spindra-extension .astra-quick.astra-phase-drop .astra-crystal-object {
+  animation-duration: 60ms;
+}
+.spindra-extension .astra-quick.astra-phase-portal .astra-crystal-object,
+.spindra-extension .astra-quick.astra-phase-portal .astra-portal-transition {
+  animation-duration: 50ms;
+}
+.spindra-extension .astra-quick.astra-phase-charging .astra-crystal-object {
+  animation-duration: 100ms;
+}
+.spindra-extension .astra-stage-readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  color: #f0f2ff;
+  font-size: 11px;
+  text-shadow: 0 1px 3px #14223d;
+  overflow: hidden;
+}
+.spindra-extension .astra-stage-readout b {
+  flex-shrink: 0;
+  color: #fff2be;
+  font-size: 9px;
+  letter-spacing: 0.6px;
+}
+.spindra-extension .astra-return-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  border: 1px solid #c1d4ff30;
+  border-radius: 14px;
+  background: #152242e6;
+  padding: 10px 14px;
+}
+.spindra-extension .astra-return-strip > div + div {
+  border-left: 1px solid #b6c9ed30;
+  padding-left: 14px;
+  text-align: right;
+}
+.spindra-extension .astra-return-strip small {
+  display: block;
+  color: #c4cdea;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+.spindra-extension .astra-return-strip strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 900;
+  color: #ebf6ff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.spindra-extension .astra-return-strip > div + div strong {
+  color: #ffeab9;
+}
+.spindra-extension .astra-crystal-guide {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 10px;
+}
+.spindra-extension .astra-crystal-guide button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 5px 2px;
+  min-width: 0;
+  background: #152343d9;
+  border: 1px solid #b6c9ed22;
+  border-radius: 10px;
+  color: #dbe5fb;
+  font-size: 8px;
+  cursor: pointer;
+}
+.spindra-extension .astra-guide-icon {
+  width: 31px;
+  height: 30px;
+  display: block;
+}
+.spindra-extension .astra-guide-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.spindra-extension .astra-crystal-guide button > span + span {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.spindra-extension .astra-crystal-guide b {
+  font-size: 12px;
+  color: var(--crystal-color);
+  font-variant-numeric: tabular-nums;
+}
+.spindra-extension .astra-crystal-guide b small {
+  font-size: 8px;
+  color: #abbcd5;
+  font-weight: 500;
+}
+.spindra-extension .astra-crystal-guide button[aria-pressed="true"] {
+  border-color: var(--crystal-color);
+  background: #354779;
+}
+.spindra-extension .astra-crystal-guide button:focus-visible {
+  outline: 2px solid #e0d5ff;
+  outline-offset: 2px;
+}
+.spindra-extension .astra-crystal-guide button:disabled {
+  cursor: default;
+}
+.spindra-extension .astra-mechanic-note {
+  margin: 8px 0 0;
+  min-height: 32px;
+  font-size: 9px;
+  line-height: 1.5;
+  color: #dce8fb;
+  text-align: center;
+  text-shadow: 0 1px 3px #14223d;
+}
+.spindra-extension .premium-cascade .signature-status {
+  display: none;
+}
+@keyframes astra-crystal-drop {
+  0% {
+    transform: translateY(-85px) scale(0.9, 1.08);
+    opacity: 0;
+  }
+  65% {
+    transform: translateY(4px) scale(1.04, 0.96);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes astra-crystal-charge {
+  0% {
+    transform: translateY(-20px);
+    opacity: 0.2;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(25px);
+    opacity: 0.2;
+  }
+}
+@keyframes astra-crystal-portal {
+  to {
+    transform: scale(0.15) rotate(18deg);
+    opacity: 0;
+  }
+}
+@keyframes astra-crystal-resonate {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-3px) scale(1.08);
+  }
+  70% {
+    transform: translateY(1px) scale(1.02, 0.97);
+  }
+}
+@keyframes astra-match-ring {
+  from {
+    transform: scale(0.65);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+@keyframes astra-board-portal {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+@media (max-width: 800px) {
+  .spindra-extension .premium-cascade .directed-reel-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .spindra-extension .astra-journey {
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .spindra-extension .astra-journey-stop {
+    padding: 7px;
+    min-height: 58px;
+    gap: 7px;
+    border-radius: 13px;
+  }
+  .spindra-extension .astra-portal-emblem {
+    width: 25px;
+    height: 34px;
+  }
+  .spindra-extension .astra-journey-stop b {
+    font-size: 21px;
+  }
+  .spindra-extension .astra-journey-stop small {
+    font-size: 7px;
+  }
+  .spindra-extension .premium-cascade .astra-grid {
+    height: 290px;
+    gap: 2px;
+  }
+  .spindra-extension .astra-vault {
+    padding: 5px;
+    border-radius: 20px;
+  }
+  .spindra-extension .premium-cascade .astra-cell {
+    border-radius: 8px;
+  }
+  .spindra-extension .astra-stage-readout {
+    font-size: 10px;
+    height: 36px;
+  }
+  .spindra-extension .astra-crystal-guide {
+    gap: 3px;
+  }
+  .spindra-extension .astra-crystal-guide button {
+    font-size: 7px;
+    padding: 5px 1px;
+  }
+  .spindra-extension .astra-return-strip {
+    padding: 8px 12px;
+  }
+  .spindra-extension .astra-return-strip strong {
+    font-size: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spindra-extension .astra-experience *,
+  .spindra-extension .astra-experience *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .spindra-extension .astra-phase-charging .astra-crystal-object {
+    filter: none;
+  }
+}
