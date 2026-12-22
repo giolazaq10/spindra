@@ -1,3 +1,9 @@
+import AstraCascadeStage from "./AstraCascadeStage";
+import {
+  astraTimeline,
+  astraAwards,
+  type AstraPhase,
+} from "../lib/astraPresentation";
 import WorldEnvironment from "./WorldEnvironment";
 import WorldStage from "./WorldStage";
 import type { WorldEvent } from "../lib/worldDirector";
@@ -46,6 +52,7 @@ export default function PremiumSlots({
     wins: SlotWin[];
     returned_minor: number;
     frames?: PremiumFrame[];
+    stake_minor?: number;
   };
 }) {
   const s = game.slot!,
@@ -65,20 +72,46 @@ export default function PremiumSlots({
         kind === "vault" ? 0 : (x + y) % 7,
       ),
     );
-  const [frame, setFrame] = useState<PremiumFrame>({
-      grid: initialResult?.grid || empty(),
-      wins: initialResult?.wins || [],
-      rate: 0,
-      multiplier: 1,
-      remaining: 3,
-      label: "Ready to play",
-    }),
+  const recoveredFrame =
+    kind === "cascade"
+      ? initialResult?.frames?.[initialResult.frames.length - 1]
+      : undefined;
+  const [frame, setFrame] = useState<PremiumFrame>(
+      recoveredFrame || {
+        grid: initialResult?.grid || empty(),
+        wins: initialResult?.wins || [],
+        rate: 0,
+        multiplier: 1,
+        remaining: 3,
+        label: "Ready to play",
+      },
+    ),
     [playing, setPlaying] = useState(false),
-    [stage, setStage] = useState(0),
+    [stage, setStage] = useState(
+      kind === "cascade" && initialResult
+        ? initialResult.frames?.length || 1
+        : 0,
+    ),
     [returned, setReturned] = useState(initialResult?.returned_minor || 0),
     [spinCount, setSpinCount] = useState(0),
-    [paid, setPaid] = useState(false),
-    [lastStake, setLastStake] = useState(c.bet);
+    [paid, setPaid] = useState(kind === "cascade" && !!initialResult),
+    [lastStake, setLastStake] = useState(initialResult?.stake_minor || c.bet);
+  const [astraPhase, setAstraPhase] = useState<AstraPhase>(
+    initialResult ? "settled" : "idle",
+  );
+  const [astraAward, setAstraAward] = useState(() =>
+    initialResult && kind === "cascade"
+      ? astraAwards(
+          initialResult.frames || [],
+          initialResult.stake_minor || c.bet,
+          initialResult.returned_minor,
+        ).slice(-1)[0] || {
+          award: initialResult.returned_minor,
+          cumulative: initialResult.returned_minor,
+        }
+      : { award: 0, cumulative: 0 },
+  );
+  const [quickVisual, setQuickVisual] = useState(false);
   const locked = useRef(false),
     alive = useRef(true),
     timers = useRef(new Set<ReturnType<typeof setTimeout>>()),
@@ -121,6 +154,20 @@ export default function PremiumSlots({
   function finish(result: PremiumResult) {
     if (!locked.current || !alive.current) return;
     clear();
+    if (kind === "cascade") {
+      setAstraPhase("settled");
+      setStage(result.frames?.length || 1);
+      setAstraAward(
+        astraAwards(
+          result.frames || [],
+          roundStake.current,
+          result.returned_minor,
+        ).slice(-1)[0] || {
+          award: result.returned_minor,
+          cumulative: result.returned_minor,
+        },
+      );
+    }
     const last = result.frames?.[result.frames.length - 1];
     setFrame(
       last || {
@@ -159,6 +206,9 @@ export default function PremiumSlots({
     confirmed.current = null;
     clear();
     flushSync(() => {
+      setAstraPhase("charging");
+      setAstraAward({ award: 0, cumulative: 0 });
+      setQuickVisual(quick);
       setPlaying(true);
       setWaitingStop(false);
       setPaid(false);
@@ -184,6 +234,46 @@ export default function PremiumSlots({
         finish(result);
         return true;
       }
+      if (kind === "cascade") {
+        const boards = result.frames?.length
+          ? result.frames
+          : [
+              {
+                grid: result.grid,
+                wins: result.wins,
+                rate: result.rate,
+                multiplier: 1,
+                label: "Crystal drop",
+              },
+            ];
+        const awards = astraAwards(
+          boards,
+          roundStake.current,
+          result.returned_minor,
+        );
+        const reduced =
+          window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+          false;
+        for (const step of astraTimeline(
+          boards,
+          performance.now() - began,
+          quick,
+          reduced,
+        ))
+          after(step.at, () => {
+            if (step.phase === "finish") {
+              finish(result);
+              return;
+            }
+            setStage(step.index + 1);
+            setAstraPhase(step.phase);
+            if (step.phase === "drop" || step.phase === "match")
+              setFrame(boards[step.index]);
+            if (step.phase === "drop") sound.audio.play("reel", step.index);
+            if (step.phase === "match") setAstraAward(awards[step.index]);
+          });
+        return true;
+      }
       const frames = result.frames || [],
         elapsed = performance.now() - began;
       frames.forEach((f, i) =>
@@ -191,14 +281,7 @@ export default function PremiumSlots({
           Math.max(
             0,
             (quick ? 70 : 200) +
-              i *
-                (quick
-                  ? 45
-                  : kind === "cascade"
-                    ? 240
-                    : kind === "vault"
-                      ? 160
-                      : 200) -
+              i * (quick ? 45 : kind === "vault" ? 160 : 200) -
               elapsed,
           ),
           () => {
@@ -213,13 +296,7 @@ export default function PremiumSlots({
           0,
           (quick ? 110 : 350) +
             Math.max(0, frames.length - 1) *
-              (quick
-                ? 45
-                : kind === "cascade"
-                  ? 240
-                  : kind === "vault"
-                    ? 160
-                    : 200) -
+              (quick ? 45 : kind === "vault" ? 160 : 200) -
             elapsed,
         ),
         () => finish(result),
@@ -227,6 +304,7 @@ export default function PremiumSlots({
       return true;
     } catch (e) {
       if (!alive.current) return false;
+      setAstraPhase("idle");
       worldCue("error");
       locked.current = false;
       setPlaying(false);
@@ -309,117 +387,109 @@ export default function PremiumSlots({
         </span>
       </div>
       <WorldStage scene={s.scene} event={worldEvent}>
-        <div className="signature-stage">
-          {kind === "cascade" && (
-            <aside className="cascade-rail">
-              <small>PORTAL CHARGE</small>
-              {[1, 2, 3].map((m) => (
-                <b
-                  key={m}
-                  className={frame.multiplier === m ? "charge-active" : ""}
-                >
-                  {m}×
-                </b>
-              ))}
-              <span>Three stages maximum</span>
-            </aside>
-          )}
-          <div className="signature-cabinet">
-            {playing && stage === 0 && <CinematicEffects cue="spin" />}
-            {kind === "vault" && (
-              <div className="vault-counter">
-                <span>
-                  <LockKeyhole size={15} /> {lockedCount} / 9 locked
-                </span>
-                <b>{frame.remaining ?? 3} CHANCES</b>
-                <span>Draw {stage} / 8</span>
-              </div>
-            )}
-            {kind === "nitro" && (
-              <div className="nitro-dashboard">
-                <div className="nitro-gauge">
-                  <i
-                    style={{
-                      transform: `rotate(${frame.multiplier === 5 ? 70 : frame.multiplier === 2 ? 15 : -65}deg)`,
-                    }}
-                  />
-                  <b>{frame.multiplier}×</b>
+        {kind === "cascade" ? (
+          <AstraCascadeStage
+            frame={frame}
+            stage={stage}
+            phase={astraPhase}
+            playing={playing}
+            paid={paid}
+            stake={lastStake}
+            returned={returned}
+            stageAward={astraAward.award}
+            banked={astraAward.cumulative}
+            round={spinCount}
+            quick={quickVisual}
+          />
+        ) : (
+          <div className="signature-stage">
+            <div className="signature-cabinet">
+              {playing && stage === 0 && <CinematicEffects cue="spin" />}
+              {kind === "vault" && (
+                <div className="vault-counter">
+                  <span>
+                    <LockKeyhole size={15} /> {lockedCount} / 9 locked
+                  </span>
+                  <b>{frame.remaining ?? 3} CHANCES</b>
+                  <span>Draw {stage} / 8</span>
                 </div>
-                <span>WILD GEAR TURBO</span>
-                <small>1× 85% · 2× 10% · 5× 5%</small>
-              </div>
-            )}
-            <div
-              className="signature-grid"
-              style={
-                {
-                  "--premium-cols": s.reels,
-                  "--premium-rows": s.rows,
-                } as CSSProperties
-              }
-              aria-label={
-                kind === "cascade"
-                  ? "Six by five crystal board"
-                  : kind === "vault"
+              )}
+              {kind === "nitro" && (
+                <div className="nitro-dashboard">
+                  <div className="nitro-gauge">
+                    <i
+                      style={{
+                        transform: `rotate(${frame.multiplier === 5 ? 70 : frame.multiplier === 2 ? 15 : -65}deg)`,
+                      }}
+                    />
+                    <b>{frame.multiplier}×</b>
+                  </div>
+                  <span>WILD GEAR TURBO</span>
+                  <small>1× 85% · 2× 10% · 5× 5%</small>
+                </div>
+              )}
+              <div
+                className="signature-grid"
+                style={
+                  {
+                    "--premium-cols": s.reels,
+                    "--premium-rows": s.rows,
+                  } as CSSProperties
+                }
+                aria-label={
+                  kind === "vault"
                     ? "Nine locking coin sockets"
                     : "Three chrome slot drums"
-              }
-            >
-              {cells.map(({ symbol, x, y }) => {
-                const winning = frame.wins.some((w) =>
-                  w.cells.some(([a, b]) => a === x && b === y),
-                );
-                return (
-                  <div
-                    key={
-                      x +
-                      ":" +
-                      y +
-                      ":" +
-                      (kind === "cascade"
-                        ? stage
-                        : kind === "nitro"
-                          ? spinCount
-                          : 0)
-                    }
-                    className={
-                      "signature-cell " +
-                      (winning ? "signature-hit " : "") +
-                      (kind === "vault" && symbol ? "coin-locked " : "") +
-                      (kind === "vault" ? "" : "signature-draw")
-                    }
-                    style={{ "--cell-order": x + y } as CSSProperties}
-                  >
-                    <PremiumSymbol kind={kind} index={symbol} />
-                    {kind === "vault" && symbol > 0 && (
-                      <span className="lock-glint" />
-                    )}
-                  </div>
-                );
-              })}
+                }
+              >
+                {cells.map(({ symbol, x, y }) => {
+                  const winning = frame.wins.some((w) =>
+                    w.cells.some(([a, b]) => a === x && b === y),
+                  );
+                  return (
+                    <div
+                      key={
+                        x + ":" + y + ":" + (kind === "nitro" ? spinCount : 0)
+                      }
+                      className={
+                        "signature-cell " +
+                        (winning ? "signature-hit " : "") +
+                        (kind === "vault" && symbol ? "coin-locked " : "") +
+                        (kind === "vault" ? "" : "signature-draw")
+                      }
+                      style={{ "--cell-order": x + y } as CSSProperties}
+                    >
+                      <PremiumSymbol kind={kind} index={symbol} />
+                      {kind === "vault" && symbol > 0 && (
+                        <span className="lock-glint" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              {paid && returned > 0 && (
+                <SlotWinCelebration
+                  key={spinCount}
+                  returned={returned}
+                  stake={lastStake}
+                  signature
+                />
+              )}
             </div>
-            {paid && returned > 0 && (
-              <SlotWinCelebration
-                key={spinCount}
-                returned={returned}
-                stake={lastStake}
-                signature
-              />
+            {kind === "vault" && (
+              <aside className="vault-ledger">
+                <small>COIN VALUES</small>
+                {vaultCoinPays.map((pay, i) => (
+                  <span key={i}>
+                    <i />
+                    {pay / 100}×
+                  </span>
+                ))}
+                <b>Full grid +2×</b>
+              </aside>
             )}
           </div>
-          {kind === "vault" && (
-            <aside className="vault-ledger">
-              <small>COIN VALUES</small>
-              {vaultCoinPays.map((pay, i) => (
-                <span key={i}>
-                  <i />
-                  {pay / 100}×
-                </span>
-              ))}
-              <b>Full grid +2×</b>
-            </aside>
-          )}
-        </div>
+        )}
       </WorldStage>
       <div className="signature-status" role="status">
         <span>{playing && stage === 0 ? "Reels in motion…" : frame.label}</span>
